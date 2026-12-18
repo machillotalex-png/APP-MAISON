@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Machillot</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e07a5f">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#2b2a33;--mute:#77737f;--line:#e8e1d6;--acc:#e07a5f;--ok:#6a994e;--sel:#fdeee8}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1c22;--card:#27262e;--ink:#f1eee8;--mute:#a09cab;--line:#3a3843;--acc:#f09a82;--ok:#9bc27a;--sel:#3a2d2b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:16px 12px 90px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cloud-ok{border-color:var(--ok)!important}
+h1{font-size:22px;margin:8px 4px 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 4px 14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{border-color:var(--ink);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav h2{margin:0;font-size:19px;text-transform:capitalize}
+.nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 14px;font-size:18px;cursor:pointer}
+.nav .td{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.cell{min-height:74px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.cell.out{opacity:.4}
+.cell.today .n{background:var(--acc);color:#fff}
+.cell.sel{background:var(--sel);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.n{font-size:12px;font-weight:700;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.cev{font-size:11px;line-height:1.2;color:#fff;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cev.done{opacity:.45;text-decoration:line-through}
+.more{font-size:11px;color:var(--mute)}
+@media (max-width:560px){.cell{min-height:58px}.cev{height:7px;padding:0;font-size:0;border-radius:99px}}
+.dayh{font-size:15px;font-weight:700;margin:18px 4px 8px;text-transform:capitalize}
+.ev{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.ev.done .t{text-decoration:line-through;color:var(--mute)}
+.ev input[type=checkbox]{margin-top:4px;width:18px;height:18px;accent-color:var(--ok)}
+.ev .b{flex:1;min-width:0}
+.t{font-weight:600}
+.m{font-size:13px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:0 4px}
+.add{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+form,.kid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input[type=text],input[type=date],input[type=time],select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.btn{padding:9px 16px;border-radius:9px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.g{background:none;color:var(--mute);border:1px solid var(--line);margin-left:6px}
+.kid h2{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
+.kid .age{color:var(--mute);font-size:14px}
+.kv{display:flex;gap:8px;margin-top:6px;align-items:center}
+.kv input{padding:7px 9px}
+.empty{color:var(--mute);text-align:center;padding:24px 10px}
+.tabs{overflow-x:auto}
+.tabs button{padding:10px 2px;font-size:13px;min-width:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.sc b{display:block;font-size:16px;margin-top:2px}
+.sc span{font-size:12px;color:var(--mute)}
+.pos{color:var(--ok)}.neg{color:#c0392b}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.bcard h3{margin:0 0 8px;font-size:15px}
+.brow{margin:10px 0}
+.bl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px}
+.hist{display:flex;align-items:flex-end;gap:6px;height:110px}
+.hc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.hb{display:flex;align-items:flex-end;gap:3px;height:88px;width:100%;justify-content:center}
+.hb i{width:40%;max-width:18px;border-radius:4px 4px 0 0;min-height:2px}
+.hc span{font-size:11px;color:var(--mute);text-transform:capitalize}
+.tx{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.tx .ic{font-size:22px}.tx .b{flex:1;min-width:0}
+.tx .am{font-weight:700;white-space:nowrap}
+.seg{display:flex;gap:6px;margin-bottom:6px}
+.seg button{flex:1;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ck{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--ink);font-size:15px}
+.ck input{width:18px;height:18px;accent-color:var(--ok)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+.re{font-size:30px}.rn{font-weight:600;line-height:1.25}
+.btn:disabled{opacity:.4}
+.rlh{font-size:15px;font-weight:700;margin:18px 4px 8px}
+.steps{padding-left:22px;margin:6px 0 0}
+.steps li{margin-bottom:8px}
+.shop{display:flex;gap:8px;margin-bottom:12px}
+.shop input{flex:1}
+.shop .btn{margin-top:0}
+.it{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.it input{width:20px;height:20px;accent-color:var(--ok)}
+.it span{flex:1;min-width:0;overflow-wrap:anywhere}
+.it.done span{text-decoration:line-through;color:var(--mute)}
+.badge{font-size:12px;color:var(--mute);margin-top:18px;text-align:center}
+</style>
+<main>
+  <div class="hd"><h1>Machillot</h1><button id="cloud" class="chip" aria-label="Synchronisation">☁️ Hors ligne</button></div>
+  <p class="sub" id="today"></p>
+  <div class="tabs"><button id="tPlan" class="on">Agenda</button><button id="tKids">Famille</button><button id="tRec">Recettes</button><button id="tShop">Courses</button><button id="tBud">Budget</button></div>
+  <div id="view"></div>
+  <div class="badge" id="badge"></div>
+</main>
+<button class="add" id="add" aria-label="Ajouter">+</button>
+<script src="recipes.js"></script>
+<script src="recipes2.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){if(k==="text")e.textContent=attrs[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k]);}
+(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function iso(d){var m=d.getMonth()+1,j=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(j<10?"0":"")+j}
+var NOW=new Date(),TODAY=iso(NOW);
+var PAL=["#e07a5f","#3d7ea6","#6a994e","#b5651d","#8e6bbf","#c9961a","#2a9d8f","#c2185b"];
+var FAMILY="#8a8794";
+$("#today").textContent=NOW.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+var state={bm:null,budget:[],bcfg:[],bedit:null,bset:false,bconf:null,btype:"dep",panel:false,tab:"plan",filter:"all",events:[],kids:[],courses:[],rec:null,rcat:"",rq:"",checked:[],msg:"",form:null,y:NOW.getFullYear(),m:NOW.getMonth(),sel:TODAY,confirm:null};
+var store;
+
+/* ---- Synchronisation Google Drive (comme V&M Études) ---- */
+var CLIENT_ID='516047078700-8mggacktu8kmnttp0riapkr6n5354ptl.apps.googleusercontent.com';
+var SCOPES='https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email';
+var FILE='machillot-data.json',KEY='machillot:data',FLAG='machillot:google';
+var COLS=["events","kids","courses","budget","bcfg"];
+var G={token:null,exp:0,email:null,fileId:null,tc:null,busy:false,err:"",last:null,lastMod:null,dirty:false,connecting:false,share:""};
+var data={events:[],kids:[],courses:[],budget:[],bcfg:[]},subs={};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);COLS.forEach(function(c){data[c]=o[c]||[]})}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function live(c){return data[c].filter(function(x){return !x.deleted})}
+function notify(c){if(subs[c])subs[c](live(c))}
+function idx(c,id){return data[c].findIndex(function(x){return x.id===id})}
+store={
+  watch:function(c,cb){subs[c]=cb;cb(live(c))},
+  save:function(c,id,obj){obj.ts=Date.now();var i=idx(c,id);if(i<0)data[c].push(obj);else data[c][i]=obj;persist();notify(c);G.dirty=true;syncSoon()},
+  del:function(c,id){var t={id:id,deleted:true,ts:Date.now()},i=idx(c,id);if(i<0)data[c].push(t);else data[c][i]=t;persist();notify(c);G.dirty=true;syncSoon()}
+};
+function norm(o){var r={};COLS.forEach(function(c){r[c]=(o&&o[c]||[]).slice().sort(function(a,b){return a.id<b.id?-1:a.id>b.id?1:0})});return r}
+function merge(a,b){var r={},lim=Date.now()-30*864e5;COLS.forEach(function(c){var m={};(a[c]||[]).concat(b[c]||[]).forEach(function(x){var y=m[x.id];if(!y||(x.ts||0)>(y.ts||0))m[x.id]=x});
+  r[c]=Object.keys(m).map(function(k){return m[k]}).filter(function(x){return !(x.deleted&&(x.ts||0)<lim)})});return norm(r)}
+var timer=null;function syncSoon(){clearTimeout(timer);timer=setTimeout(function(){sync(false)},600)}
+function api(url,opt){opt=opt||{};opt.headers=Object.assign({},opt.headers,{Authorization:"Bearer "+G.token});
+  return fetch(url,opt).then(function(r){if(r.status===401){var e=new Error("401");e.auth=true;throw e}if(!r.ok)throw new Error("Google Drive ("+r.status+")");return r})}
+function findFile(){
+  return api("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("name = '"+FILE+"' and trashed = false")+"&fields=files(id,ownedByMe,createdTime)&spaces=drive").then(function(r){return r.json()}).then(function(j){
+    var f=(j.files||[]).slice().sort(function(a,b){if(a.ownedByMe!==b.ownedByMe)return a.ownedByMe?1:-1;return a.createdTime<b.createdTime?-1:1});
+    if(f.length){G.fileId=f[0].id;return}
+    return api("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:FILE,mimeType:"application/json"})}).then(function(r){return r.json()}).then(function(m){G.fileId=m.id;return write(norm(data))})})}
+function write(obj){return api("https://www.googleapis.com/upload/drive/v3/files/"+G.fileId+"?uploadType=media&fields=modifiedTime",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).then(function(r){return r.json()}).then(function(j){G.lastMod=j.modifiedTime})}
+function sync(force){
+  if(!G.token||G.busy)return Promise.resolve();G.busy=true;
+  var p=G.fileId?Promise.resolve():findFile();
+  return p.then(function(){return api("https://www.googleapis.com/drive/v3/files/"+G.fileId+"?fields=modifiedTime")}).then(function(r){return r.json()}).then(function(m){
+    if(!force&&!G.dirty&&m.modifiedTime===G.lastMod)return;
+    G.dirty=false;
+    return api("https://www.googleapis.com/drive/v3/files/"+G.fileId+"?alt=media").then(function(r){return r.text()}).then(function(t){
+      var remote={};try{remote=t?JSON.parse(t):{}}catch(e){}
+      var merged=merge(data,remote),ms=JSON.stringify(merged);
+      if(ms!==JSON.stringify(norm(data))){data=merged;persist();COLS.forEach(notify)}
+      if(ms!==JSON.stringify(norm(remote)))return write(merged);
+      G.lastMod=m.modifiedTime;
+    })}).then(function(){G.last=new Date();G.err="";G.busy=false;status()},function(e){G.busy=false;
+      if(e.auth){G.token=null;refreshToken()}else{G.err=e.message||"Erreur de synchronisation";status()}})}
+function refreshToken(){if(G.tc&&localStorage.getItem(FLAG)==="1"){try{G.tc.requestAccessToken({prompt:""})}catch(e){}}}
+function initGoogle(){
+  G.tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:function(resp){
+    G.connecting=false;
+    if(resp.error){G.err=G.token?"":"Connexion refusée ou annulée.";status();render();return}
+    G.token=resp.access_token;G.exp=Date.now()+((resp.expires_in||3600)-120)*1000;G.err="";
+    try{localStorage.setItem(FLAG,"1")}catch(e){}
+    api("https://www.googleapis.com/oauth2/v3/userinfo").then(function(r){return r.json()}).then(function(i){G.email=i.email||null;render()},function(){});
+    sync(true).then(function(){render()})}});
+  if(localStorage.getItem(FLAG)==="1"){G.connecting=true;try{G.tc.requestAccessToken({prompt:""})}catch(e){G.connecting=false}}
+}
+function connect(){if(!G.tc){alert("Le module Google n'est pas chargé. Vérifie ta connexion et réessaie dans quelques secondes.");return}G.connecting=true;G.err="";render();G.tc.requestAccessToken({prompt:"consent"})}
+function disconnect(){if(G.token&&window.google)google.accounts.oauth2.revoke(G.token,function(){});G.token=null;G.fileId=null;G.email=null;G.lastMod=null;try{localStorage.removeItem(FLAG)}catch(e){}status();render()}
+function shareWith(email){
+  if(!G.fileId||!email)return;G.share="Envoi…";render();
+  api("https://www.googleapis.com/drive/v3/files/"+G.fileId+"/permissions?sendNotificationEmail=true",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"user",role:"writer",emailAddress:email})}).then(function(){G.share="✓ Partagé avec "+email+". Elle peut maintenant se connecter.";render()},function(e){G.share="Échec du partage : "+e.message;render()})}
+function status(){
+  var b=$("#cloud"),t=$("#badge");if(!b)return;
+  if(G.token){b.textContent="☁️ Synchronisé";b.classList.add("cloud-ok");
+    t.textContent=G.err?("Erreur : "+G.err):("Synchronisé avec Google Drive"+(G.last?" · "+G.last.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):""))}
+  else{b.textContent=G.connecting?"☁️ Connexion…":"☁️ Hors ligne";b.classList.remove("cloud-ok");t.textContent="Non connecté : les données restent sur cet appareil"}
+}
+function renderPanel(v){
+  var c=el("div",{class:"kid"});
+  c.appendChild(el("h2",{text:"Synchronisation Google"}));
+  if(!G.token){
+    c.appendChild(el("div",{class:"m",style:"margin-top:6px",text:"Connecte-toi avec ton compte Google pour partager ce planning avec ta femme. Chaque modification apparaît sur l'autre téléphone."}));
+    if(G.err)c.appendChild(el("div",{class:"m",style:"color:#c0392b;margin-top:6px",text:G.err}));
+    c.appendChild(el("button",{class:"btn",text:G.connecting?"Connexion…":"Se connecter avec Google",onclick:connect}));
+  }else{
+    c.appendChild(el("div",{class:"m",style:"margin-top:6px",text:"Connecté"+(G.email?" : "+G.email:"")+". Données dans le fichier « "+FILE+" » de ton Google Drive."}));
+    c.appendChild(el("label",{text:"Partager avec (adresse Gmail de ta femme)"}));
+    var em=el("input",{type:"text",placeholder:"prenom@gmail.com",inputmode:"email"});
+    c.appendChild(el("div",{class:"row"},[em,el("button",{class:"btn",style:"margin:0;flex:0 0 auto",text:"Partager",onclick:function(){shareWith(em.value.trim())}})]));
+    if(G.share)c.appendChild(el("div",{class:"m",style:"margin-top:8px",text:G.share}));
+    c.appendChild(el("div",{class:"m",style:"margin-top:10px",text:"Elle ouvre ensuite l'application, se connecte avec son compte Google et retrouve tout."}));
+    c.appendChild(el("button",{class:"btn g",style:"margin:12px 0 0",text:"Se déconnecter",onclick:disconnect}));
+  }
+  v.appendChild(c);
+}
+function start(){
+  store.watch("events",function(a){state.events=a;if(!state.form)render()});
+  store.watch("kids",function(a){state.kids=a;if(!state.form)render()});
+  store.watch("courses",function(a){state.courses=a;if(!state.form)render()});
+  store.watch("budget",function(a){state.budget=a;if(!state.form)render()});
+  store.watch("bcfg",function(a){state.bcfg=a;if(!state.form)render()});
+  status();
+  (function wait(n){if(window.google&&google.accounts&&google.accounts.oauth2)initGoogle();else if(n>0)setTimeout(function(){wait(n-1)},250)})(40);
+  setInterval(function(){if(!G.token)return;if(Date.now()>G.exp){refreshToken();return}if(!document.hidden)sync(false)},8000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&G.token)sync(false)});
+}
+
+function person(id){return state.kids.find(function(x){return x.id===id})}
+function colorOf(id){var p=person(id);return p?(p.color||PAL[0]):FAMILY}
+function nameOf(id){var p=person(id);return p?p.name:"Toute la famille"}
+function ageOf(b){if(!b)return"";var d=new Date(b),n=new Date();var m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0)return"";if(m<24)return m+" mois";return Math.floor(m/12)+" ans"}
+function sorter(a,b){return (a.time||"").localeCompare(b.time||"")}
+function visible(e){return state.filter==="all"||e.child===state.filter||!e.child}
+
+function render(){
+  $("#tPlan").className=state.tab==="plan"?"on":"";
+  $("#tKids").className=state.tab==="kids"?"on":"";
+  $("#tShop").className=state.tab==="shop"?"on":"";
+  $("#tRec").className=state.tab==="rec"?"on":"";
+  $("#tBud").className=state.tab==="budget"?"on":"";
+  $("#add").style.display=(state.tab==="shop"||state.tab==="rec")?"none":"";
+  state.refocus=state.keepShop||(document.activeElement&&document.activeElement.id==="shopIn");state.keepShop=false;
+  var v=$("#view");v.textContent="";
+  if(state.panel)renderPanel(v);
+  if(state.tab==="plan")renderPlan(v);else if(state.tab==="shop")renderShop(v);else if(state.tab==="rec")renderRecipes(v);else if(state.tab==="budget")renderBudget(v);else renderKids(v);
+}
+
+var RCATS=["Rapide","Pâtes & riz","Viandes","Poissons","Végétarien","Soupes","Salades","Apéro","Enfants","Desserts","Brunch"];
+var LV=["","Facile","Intermédiaire","Avancé"],LVI=["","●○○","●●○","●●●"];
+var REC=window.REC||[];
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function fmtT(m){return m>=60?Math.floor(m/60)+" h"+(m%60?" "+(m%60<10?"0":"")+m%60:""):m+" min"}
+
+function renderRecipes(v){
+  if(state.rec!=null)return renderRecipe(v);
+  var q=el("input",{type:"text",placeholder:"Chercher une recette ou un ingrédient…",value:state.rq||""});
+  var lv=el("div",{class:"chips",style:"margin-top:10px"});
+  [[0,"Tous niveaux"],[1,"Facile"],[2,"Intermédiaire"],[3,"Avancé"]].forEach(function(x){
+    lv.appendChild(el("button",{class:"chip"+((state.rlv||0)===x[0]?" on":""),text:x[1],onclick:function(){state.rlv=x[0];render()}}))});
+  var chips=el("div",{class:"chips"});
+  ["Toutes"].concat(RCATS).forEach(function(c){var k=c==="Toutes"?"":c;
+    chips.appendChild(el("button",{class:"chip"+((state.rcat||"")===k?" on":""),text:c,onclick:function(){state.rcat=k;render()}}))});
+  var box=el("div");
+  function fill(){box.textContent="";var s=(state.rq||"").toLowerCase(),total=0;
+    [1,2,3].forEach(function(l){
+      if(state.rlv&&state.rlv!==l)return;
+      var items=[];
+      REC.forEach(function(r,i){
+        if(r[3]!==l)return;
+        if(state.rcat&&r[2]!==state.rcat)return;
+        if(s&&(r[1]+" "+r[5]).toLowerCase().indexOf(s)<0)return;
+        items.push(i);
+      });
+      if(!items.length)return;
+      total+=items.length;
+      box.appendChild(el("div",{class:"rlh",text:LV[l]+"  "+LVI[l]+"  ("+items.length+")"}));
+      var grid=el("div",{class:"rgrid"});
+      items.forEach(function(i){var r=REC[i];
+        grid.appendChild(el("button",{class:"rc",onclick:function(){state.rec=i;state.checked=r[5].split(";").map(function(){return true});state.msg="";render();window.scrollTo(0,0)}},
+          [el("span",{class:"re",text:r[0]}),el("span",{class:"rn",text:r[1]}),el("span",{class:"m",text:r[2]+" · "+fmtT(r[4])})]));
+      });
+      box.appendChild(grid);
+    });
+    if(!total)box.appendChild(el("div",{class:"empty",text:"Aucune recette trouvée."}));
+  }
+  q.addEventListener("input",function(){state.rq=q.value;fill()});
+  v.appendChild(q);v.appendChild(lv);v.appendChild(chips);
+  v.appendChild(el("div",{class:"m",style:"margin:0 4px 4px",text:REC.length+" idées de repas, rangées par difficulté. Touche une recette pour voir les étapes et envoyer les ingrédients dans la liste de courses."}));
+  v.appendChild(box);fill();
+}
+
+function renderRecipe(v){
+  var r=REC[state.rec],ings=r[5].split(";"),steps=r[6].split("|");
+  v.appendChild(el("button",{class:"btn g",style:"margin:0 0 12px",text:"‹ Toutes les recettes",onclick:function(){state.rec=null;state.msg="";render()}}));
+  var card=el("div",{class:"kid"});
+  card.appendChild(el("h2",{},[el("span",{text:r[0],style:"font-size:32px"}),document.createTextNode(r[1])]));
+  card.appendChild(el("div",{class:"age",text:r[2]+" · "+LV[r[3]]+" "+LVI[r[3]]+" · "+fmtT(r[4])+" · pour 4 personnes"}));
+  card.appendChild(el("div",{class:"dayh",style:"margin:14px 0 4px",text:"Ingrédients"}));
+  var btn=el("button",{class:"btn",type:"button"});
+  function upd(){var n=state.checked.filter(Boolean).length;btn.textContent="Ajouter "+n+" article"+(n>1?"s":"")+" à la liste de courses";btn.disabled=!n}
+  ings.forEach(function(t,i){
+    var cb=el("input",{type:"checkbox",onchange:function(){state.checked[i]=cb.checked;upd()}});cb.checked=state.checked[i];
+    card.appendChild(el("label",{class:"it",style:"margin:6px 0 0;color:var(--ink);font-size:16px"},[cb,el("span",{text:cap(t)})]));
+  });
+  btn.addEventListener("click",function(){
+    var have={};state.courses.forEach(function(c){if(!c.done)have[c.text.toLowerCase()]=1});
+    var n=0,c=0,t=Date.now();
+    ings.forEach(function(x,i){if(!state.checked[i])return;c++;var tx=cap(x);if(have[tx.toLowerCase()])return;
+      var id=uid();store.save("courses",id,{id:id,text:tx,done:false,created:t+i});n++});
+    state.msg=n+" article"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+(c>n?" ("+(c-n)+" déjà dans la liste)":"");
+    render();
+  });
+  card.appendChild(btn);upd();
+  if(state.msg){
+    card.appendChild(el("div",{class:"m",style:"margin-top:10px;color:var(--ok);font-weight:600",text:"✓ "+state.msg}));
+    card.appendChild(el("button",{class:"btn g",style:"margin:8px 0 0",text:"Voir la liste de courses",onclick:function(){state.tab="shop";state.msg="";render()}}));
+  }
+  card.appendChild(el("div",{class:"dayh",style:"margin:20px 0 4px",text:"Préparation"}));
+  var ol=el("ol",{class:"steps"});
+  steps.forEach(function(t){ol.appendChild(el("li",{text:t}))});
+  card.appendChild(ol);
+  v.appendChild(card);
+}
+
+/* ---- Budget familial ---- */
+var BCATS=[["Logement","🏠"],["Courses","🛒"],["Transport","🚗"],["Enfants","🧒"],["Santé","💊"],["Restaurants","🍽️"],["Loisirs","🎉"],["Abonnements","📱"],["Vêtements","👕"],["Impôts & assurances","🧾"],["Épargne","💰"],["Autre","📦"]];
+var BREV=[["Salaire","💼"],["Allocations","👶"],["Autres revenus","➕"]];
+function bIcon(t){var l=t.type==="rev"?BREV:BCATS,f=l.filter(function(c){return c[0]===t.cat})[0];return f?f[1]:"•"}
+function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
+function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
+function ymShift(ym,n){var p=ym.split("-");return ymOf(new Date(+p[0],+p[1]-1+n,1))}
+function ymLabel(ym,short){var p=ym.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("fr-FR",short?{month:"short"}:{month:"long",year:"numeric"})}
+function daysIn(ym){var p=ym.split("-");return new Date(+p[0],+p[1],0).getDate()}
+function monthTx(ym){var out=[];state.budget.forEach(function(t){
+  if(t.rec){if(t.date.slice(0,7)>ym||(t.end&&ym>t.end))return;var d=Math.min(+t.date.slice(8,10),daysIn(ym));out.push(Object.assign({},t,{day:ym+"-"+("0"+d).slice(-2)}))}
+  else if(t.date.slice(0,7)===ym)out.push(Object.assign({},t,{day:t.date}))});
+  return out.sort(function(a,b){return a.day<b.day?1:a.day>b.day?-1:0})}
+function totals(list){var r=0,d=0;list.forEach(function(t){if(t.type==="rev")r+=t.amount;else d+=t.amount});return{rev:r,dep:d}}
+function bCfg(){return state.bcfg.filter(function(x){return x.id==="cfg"})[0]||{id:"cfg",limits:{}}}
+function parseAmt(x){var n=parseFloat(String(x).replace(/\s/g,"").replace(",","."));return isFinite(n)?Math.abs(Math.round(n*100)/100):0}
+
+function renderBudget(v){
+  if(!state.bm)state.bm=ymOf(NOW);
+  var ym=state.bm;
+  if(state.form==="budget")v.appendChild(budgetForm());
+  v.appendChild(el("div",{class:"nav"},[el("button",{text:"‹","aria-label":"Mois précédent",onclick:function(){state.bm=ymShift(ym,-1);render()}}),
+    el("div",{style:"text-align:center"},[el("h2",{text:ymLabel(ym)}),el("button",{class:"td",text:"Ce mois-ci",onclick:function(){state.bm=ymOf(NOW);render()}})]),
+    el("button",{text:"›","aria-label":"Mois suivant",onclick:function(){state.bm=ymShift(ym,1);render()}})]));
+  var list=monthTx(ym),t=totals(list),solde=t.rev-t.dep;
+  v.appendChild(el("div",{class:"sum"},[
+    el("div",{class:"sc"},[el("span",{text:"Revenus"}),el("b",{class:"pos",text:eur(t.rev)})]),
+    el("div",{class:"sc"},[el("span",{text:"Dépenses"}),el("b",{text:eur(t.dep)})]),
+    el("div",{class:"sc"},[el("span",{text:"Solde"}),el("b",{class:solde<0?"neg":"pos",text:eur(solde)})])]));
+
+  /* budgets par catégorie */
+  var cfg=bCfg(),lim=cfg.limits||{},spent={};
+  list.forEach(function(x){if(x.type==="dep")spent[x.cat]=(spent[x.cat]||0)+x.amount});
+  var card=el("div",{class:"bcard"},[el("h3",{text:"Dépenses par catégorie"})]);
+  var shown=0;
+  BCATS.forEach(function(c){var sp=spent[c[0]]||0,l=lim[c[0]]||0;if(!sp&&!l)return;shown++;
+    var pct=l?Math.min(100,sp/l*100):(t.dep?sp/t.dep*100:0),col=l?(sp>l?"#c0392b":sp>l*.8?"#d4a017":"var(--ok)"):"var(--acc)";
+    card.appendChild(el("div",{class:"brow"},[el("div",{class:"bl"},[el("span",{text:c[1]+" "+c[0]}),el("span",{class:"m",style:sp>l&&l?"color:#c0392b;font-weight:700":"",text:eur(sp)+(l?" / "+eur(l):"")})]),
+      el("div",{class:"bar"},[el("i",{style:"width:"+pct.toFixed(1)+"%;background:"+col})])]))});
+  if(!shown)card.appendChild(el("div",{class:"m",text:"Rien à afficher ce mois-ci. Ajoute une dépense avec le bouton +."}));
+  card.appendChild(el("button",{class:"btn g",style:"margin:10px 0 0",text:state.bset?"Terminer":"Définir les budgets mensuels",onclick:function(){state.bset=!state.bset;render()}}));
+  if(state.bset){
+    card.appendChild(el("div",{class:"m",style:"margin-top:8px",text:"Montant maximum par mois pour chaque catégorie (laisse vide pour ne pas fixer de limite)."}));
+    BCATS.forEach(function(c){
+      var inp=el("input",{type:"text",inputmode:"decimal",placeholder:"0 €",value:lim[c[0]]?String(lim[c[0]]).replace(".",","):""});
+      inp.addEventListener("change",function(){var n=parseAmt(inp.value),cf=bCfg();cf.limits=Object.assign({},cf.limits);if(n)cf.limits[c[0]]=n;else delete cf.limits[c[0]];store.save("bcfg","cfg",cf)});
+      card.appendChild(el("div",{class:"kv"},[el("span",{style:"flex:1.4",text:c[1]+" "+c[0]}),inp]))});
+  }
+  v.appendChild(card);
+
+  /* historique 6 mois */
+  var months=[0,1,2,3,4,5].map(function(i){return ymShift(ym,i-5)}),vals=months.map(function(m){return totals(monthTx(m))}),mx=1;
+  vals.forEach(function(x){mx=Math.max(mx,x.rev,x.dep)});
+  var hist=el("div",{class:"hist"});
+  months.forEach(function(m,i){hist.appendChild(el("div",{class:"hc"},[el("div",{class:"hb"},[
+    el("i",{style:"height:"+(vals[i].rev/mx*100).toFixed(1)+"%;background:var(--ok)",title:"Revenus "+eur(vals[i].rev)}),
+    el("i",{style:"height:"+(vals[i].dep/mx*100).toFixed(1)+"%;background:var(--acc)",title:"Dépenses "+eur(vals[i].dep)})]),el("span",{text:ymLabel(m,true)})]))});
+  v.appendChild(el("div",{class:"bcard"},[el("h3",{text:"6 derniers mois"}),hist,
+    el("div",{class:"m",style:"margin-top:8px"},[el("span",{class:"dot",style:"background:var(--ok)"}),document.createTextNode(" Revenus   "),el("span",{class:"dot",style:"background:var(--acc)"}),document.createTextNode(" Dépenses")])]));
+
+  /* mouvements */
+  v.appendChild(el("div",{class:"dayh",style:"text-transform:none",text:"Mouvements du mois"}));
+  if(!list.length)v.appendChild(el("div",{class:"empty",text:"Aucun mouvement. Appuie sur + pour en ajouter."}));
+  list.forEach(function(x){
+    var orig=state.budget.filter(function(b){return b.id===x.id})[0];
+    var d=new Date(x.day+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+    var del=el("button",{class:"x","aria-label":"Supprimer",text:"×",onclick:function(ev){ev.stopPropagation();
+      if(state.bconf===x.id){state.bconf=null;store.del("budget",x.id)}else{state.bconf=x.id;del.textContent=x.rec?"Supprimer pour tous les mois ?":"Confirmer ?";del.style.fontSize="13px"}}});
+    v.appendChild(el("div",{class:"tx",onclick:function(){state.bedit=orig;state.btype=orig.type;state.form="budget";render();window.scrollTo(0,0)}},[
+      el("span",{class:"ic",text:bIcon(x)}),
+      el("div",{class:"b"},[el("div",{class:"t",text:x.label||x.cat}),el("div",{class:"m",text:[x.cat,d,x.rec?"↻ chaque mois":""].filter(Boolean).join(" · ")})]),
+      el("span",{class:"am "+(x.type==="rev"?"pos":""),text:(x.type==="rev"?"+":"−")+eur(x.amount)}),del]));
+  });
+}
+
+function budgetForm(){
+  var e=state.bedit,isNew=!e,type=state.btype;
+  var seg=el("div",{class:"seg"});
+  [["dep","Dépense"],["rev","Revenu"]].forEach(function(o){seg.appendChild(el("button",{type:"button",class:type===o[0]?"on":"",text:o[1],onclick:function(){state.btype=o[0];state.bedit=Object.assign({},e||{},{type:o[0],cat:o[0]==="rev"?"Salaire":"Courses",date:date.value,label:label.value,amount:parseAmt(amt.value),rec:rec.checked,end:end.value});if(!e)state.bedit._new=true;render()}}))});
+  var amt=el("input",{type:"text",inputmode:"decimal",placeholder:"0,00",value:e&&e.amount?String(e.amount).replace(".",","):""});
+  var label=el("input",{type:"text",placeholder:type==="rev"?"Ex. : Salaire de décembre":"Ex. : Courses Leclerc",value:e&&e.label||""});
+  var cat=el("select");(type==="rev"?BREV:BCATS).forEach(function(c){cat.appendChild(el("option",{value:c[0],text:c[1]+" "+c[0]}))});
+  cat.value=e&&e.cat||(type==="rev"?"Salaire":"Courses");
+  var d0=e&&e.date||(state.bm===ymOf(NOW)?iso(NOW):state.bm+"-01");
+  var date=el("input",{type:"date",value:d0});
+  var rec=el("input",{type:"checkbox"});rec.checked=!!(e&&e.rec);
+  var end=el("input",{type:"month",value:e&&e.end||""});
+  var endBox=el("div",{style:rec.checked?"":"display:none"},[el("label",{text:"Jusqu'au mois de (facultatif)"}),end]);
+  rec.addEventListener("change",function(){endBox.style.display=rec.checked?"":"none"});
+  var f=el("form",{onsubmit:function(ev){ev.preventDefault();var n=parseAmt(amt.value);if(!n){amt.focus();return}
+    var id=(e&&e.id)||uid();store.save("budget",id,{id:id,type:type,amount:n,label:label.value.trim(),cat:cat.value,date:date.value||iso(NOW),rec:rec.checked,end:rec.checked?end.value:""});
+    if(date.value)state.bm=date.value.slice(0,7);state.form=null;state.bedit=null;render()}},[
+    seg,el("label",{text:"Montant (€)"}),amt,el("label",{text:"Libellé"}),label,el("label",{text:"Catégorie"}),cat,el("label",{text:"Date"}),date,
+    el("label",{class:"ck"},[rec,document.createTextNode("Se répète chaque mois (loyer, salaire, abonnement…)")]),endBox,
+    el("button",{class:"btn",type:"submit",text:isNew||e._new?"Ajouter":"Enregistrer"}),
+    el("button",{class:"btn g",type:"button",text:"Annuler",onclick:function(){state.form=null;state.bedit=null;render()}})]);
+  setTimeout(function(){amt.focus()},0);
+  return f;
+}
+
+function renderShop(v){
+  var inp=el("input",{type:"text",id:"shopIn",placeholder:"Ajouter un article (lait, couches…)",autocomplete:"off",value:state.draft||""});
+  inp.addEventListener("input",function(){state.draft=inp.value});
+  if(state.refocus)setTimeout(function(){inp.focus()},0);
+  function add(){var t=inp.value.trim();if(!t)return;var id=uid();inp.value="";state.draft="";state.keepShop=true;store.save("courses",id,{id:id,text:t,done:false,created:Date.now()})}
+  v.appendChild(el("form",{class:"shop",style:"background:none;border:0;padding:0",onsubmit:function(ev){ev.preventDefault();add()}},[inp,el("button",{class:"btn",type:"submit",text:"Ajouter"})]));
+  var all=state.courses.slice().sort(function(a,b){return (a.created||0)-(b.created||0)});
+  var todo=all.filter(function(x){return !x.done}),done=all.filter(function(x){return x.done});
+  function row(x){var cb=el("input",{type:"checkbox",onchange:function(){x.done=cb.checked;store.save("courses",x.id,x)}});cb.checked=!!x.done;
+    return el("div",{class:"it"+(x.done?" done":"")},[cb,el("span",{text:x.text}),el("button",{class:"x","aria-label":"Supprimer",text:"×",onclick:function(){store.del("courses",x.id)}})])}
+  if(!all.length)v.appendChild(el("div",{class:"empty",text:"La liste est vide."}));
+  todo.forEach(function(x){v.appendChild(row(x))});
+  if(done.length){
+    v.appendChild(el("div",{class:"dayh",text:"Dans le panier ("+done.length+")"}));
+    done.forEach(function(x){v.appendChild(row(x))});
+    v.appendChild(el("button",{class:"btn g",style:"margin:6px 0 0",text:"Vider les articles cochés",onclick:function(){done.forEach(function(x){store.del("courses",x.id)})}}));
+  }
+}
+
+function eventCard(e){
+  var meta=[];if(e.time)meta.push(e.time);if(e.note)meta.push(e.note);
+  var cb=el("input",{type:"checkbox",onchange:function(){e.done=cb.checked;store.save("events",e.id,e)}});cb.checked=!!e.done;
+  return el("div",{class:"ev"+(e.done?" done":""),style:"border-left-color:"+colorOf(e.child)},[cb,
+    el("div",{class:"b"},[el("div",{class:"t",text:e.title}),el("div",{class:"m",text:[nameOf(e.child)].concat(meta).join(" · ")})]),
+    el("button",{class:"x","aria-label":"Supprimer",text:"×",onclick:function(){store.del("events",e.id)}})]);
+}
+
+function renderPlan(v){
+  var chips=el("div",{class:"chips"});
+  chips.appendChild(el("button",{class:"chip"+(state.filter==="all"?" on":""),text:"Tous",onclick:function(){state.filter="all";render()}}));
+  state.kids.forEach(function(k){
+    chips.appendChild(el("button",{class:"chip"+(state.filter===k.id?" on":""),onclick:function(){state.filter=k.id;render()}},[el("span",{class:"dot",style:"background:"+k.color}),document.createTextNode(k.name)]))});
+  v.appendChild(chips);
+  if(!state.kids.length)v.appendChild(el("div",{class:"empty",text:"Commence par ajouter les membres de la famille dans l'onglet Famille : chacun aura sa couleur."}));
+
+  var title=new Date(state.y,state.m,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  function shift(d){var x=new Date(state.y,state.m+d,1);state.y=x.getFullYear();state.m=x.getMonth();render()}
+  v.appendChild(el("div",{class:"nav"},[el("button",{text:"‹","aria-label":"Mois précédent",onclick:function(){shift(-1)}}),
+    el("div",{style:"text-align:center"},[el("h2",{text:title}),el("button",{class:"td",text:"Aujourd'hui",onclick:function(){state.y=NOW.getFullYear();state.m=NOW.getMonth();state.sel=TODAY;render()}})]),
+    el("button",{text:"›","aria-label":"Mois suivant",onclick:function(){shift(1)}})]));
+
+  var g=el("div",{class:"grid"});
+  ["L","M","M","J","V","S","D"].forEach(function(d){g.appendChild(el("div",{class:"wd",text:d}))});
+  var first=new Date(state.y,state.m,1),off=(first.getDay()+6)%7,nd=new Date(state.y,state.m+1,0).getDate(),cells=Math.ceil((off+nd)/7)*7;
+  var byDay={};state.events.filter(visible).forEach(function(e){(byDay[e.date]=byDay[e.date]||[]).push(e)});
+  for(var i=0;i<cells;i++){
+    var d=new Date(state.y,state.m,1-off+i),ds=iso(d),out=d.getMonth()!==state.m;
+    var evs=(byDay[ds]||[]).sort(sorter);
+    var c=el("button",{class:"cell"+(out?" out":"")+(ds===TODAY?" today":"")+(ds===state.sel?" sel":""),"data-d":ds,"aria-label":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})},[el("span",{class:"n",text:String(d.getDate())})]);
+    evs.slice(0,3).forEach(function(e){c.appendChild(el("span",{class:"cev"+(e.done?" done":""),style:"background:"+colorOf(e.child),text:(e.time?e.time+" ":"")+e.title}))});
+    if(evs.length>3)c.appendChild(el("span",{class:"more",text:"+"+(evs.length-3)}));
+    c.addEventListener("click",(function(s,o){return function(){state.sel=s;if(o){var x=new Date(s+"T12:00:00");state.y=x.getFullYear();state.m=x.getMonth()}render()}})(ds,out));
+    g.appendChild(c);
+  }
+  v.appendChild(g);
+
+  v.appendChild(el("div",{class:"dayh",text:new Date(state.sel+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}));
+  if(state.form==="event")v.appendChild(eventForm());
+  var list=(byDay[state.sel]||[]).sort(sorter);
+  if(!list.length&&state.form!=="event")v.appendChild(el("div",{class:"empty",text:"Rien de prévu ce jour-là. Appuie sur + pour ajouter."}));
+  list.forEach(function(e){v.appendChild(eventCard(e))});
+}
+
+function eventForm(){
+  var title=el("input",{type:"text",placeholder:"Ex. : Pédiatre, crèche, anniversaire…"});
+  var date=el("input",{type:"date",value:state.sel});
+  var time=el("input",{type:"time"});
+  var who=el("select");who.appendChild(el("option",{value:"",text:"Toute la famille"}));
+  state.kids.forEach(function(k){who.appendChild(el("option",{value:k.id,text:k.name}))});
+  if(state.filter!=="all")who.value=state.filter;
+  var note=el("input",{type:"text",placeholder:"Lieu, à apporter…"});
+  var f=el("form",{onsubmit:function(ev){ev.preventDefault();if(!title.value.trim())return;
+    var id=uid(),dt=date.value||state.sel;store.save("events",id,{id:id,title:title.value.trim(),date:dt,time:time.value,child:who.value,note:note.value.trim(),done:false});
+    state.sel=dt;var x=new Date(dt+"T12:00:00");state.y=x.getFullYear();state.m=x.getMonth();state.form=null;render()}},[
+    el("label",{text:"Quoi ?"}),title,
+    el("div",{class:"row"},[el("div",{},[el("label",{text:"Date"}),date]),el("div",{},[el("label",{text:"Heure"}),time])]),
+    el("label",{text:"Pour qui ?"}),who,el("label",{text:"Note"}),note,
+    el("button",{class:"btn",type:"submit",text:"Ajouter"}),
+    el("button",{class:"btn g",type:"button",text:"Annuler",onclick:function(){state.form=null;render()}})]);
+  setTimeout(function(){title.focus()},0);
+  return f;
+}
+
+function renderKids(v){
+  if(state.form==="kid")v.appendChild(kidForm());
+  if(!state.kids.length&&state.form!=="kid")v.appendChild(el("div",{class:"empty",text:"Aucune fiche. Appuie sur + pour ajouter un membre de la famille."}));
+  state.kids.slice().sort(function(a,b){return (a.created||0)-(b.created||0)}).forEach(function(k){
+    var card=el("div",{class:"kid"});
+    var sub=[k.role,ageOf(k.birth),k.birth?"né(e) le "+new Date(k.birth+"T12:00:00").toLocaleDateString("fr-FR"):""].filter(Boolean).join(" · ");
+    var del=el("button",{class:"x",style:"flex:0 0 auto",text:"Supprimer","aria-label":"Supprimer la fiche",onclick:function(){if(state.confirm===k.id){store.del("kids",k.id);state.confirm=null}else{state.confirm=k.id;del.textContent="Confirmer ?"}}});
+    card.appendChild(el("div",{class:"row"},[el("div",{},[el("h2",{},[el("span",{class:"dot",style:"background:"+k.color}),document.createTextNode(k.name)]),el("div",{class:"age",text:sub})]),del]));
+    (k.info||[]).forEach(function(r,i){
+      var key=el("input",{type:"text",value:r.k,placeholder:"Ex. : Pointure"});
+      var val=el("input",{type:"text",value:r.v,placeholder:"Valeur"});
+      function sv(){r.k=key.value;r.v=val.value;store.save("kids",k.id,k)}
+      key.addEventListener("change",sv);val.addEventListener("change",sv);
+      card.appendChild(el("div",{class:"kv"},[key,val,el("button",{class:"x",text:"×","aria-label":"Retirer la ligne",onclick:function(){k.info.splice(i,1);store.save("kids",k.id,k)}})]));
+    });
+    var sug=["Taille","Pointure","Crèche / école","Travail","Médecin","Notes"];
+    var sel=el("select",{style:"margin-top:10px"},[el("option",{value:"",text:"+ Ajouter une info…"})].concat(sug.map(function(s){return el("option",{value:s,text:s})})).concat([el("option",{value:"__",text:"Autre…"})]));
+    sel.addEventListener("change",function(){if(!sel.value)return;k.info=(k.info||[]).concat([{k:sel.value==="__"?"":sel.value,v:""}]);store.save("kids",k.id,k)});
+    card.appendChild(sel);
+    v.appendChild(card);
+  });
+}
+
+function kidForm(){
+  var name=el("input",{type:"text",placeholder:"Prénom"});
+  var role=el("select",{},["Papa","Maman","Enfant","Grand-parent","Autre"].map(function(r){return el("option",{value:r,text:r})}));
+  var birth=el("input",{type:"date"});
+  var f=el("form",{onsubmit:function(ev){ev.preventDefault();if(!name.value.trim())return;
+    var id=uid();store.save("kids",id,{id:id,name:name.value.trim(),role:role.value,birth:birth.value,color:PAL[state.kids.length%PAL.length],created:Date.now(),info:[]});state.form=null;render()}},[
+    el("label",{text:"Prénom"}),name,el("label",{text:"Rôle dans la famille"}),role,el("label",{text:"Date de naissance (facultatif)"}),birth,
+    el("button",{class:"btn",type:"submit",text:"Ajouter"}),
+    el("button",{class:"btn g",type:"button",text:"Annuler",onclick:function(){state.form=null;render()}})]);
+  setTimeout(function(){name.focus()},0);
+  return f;
+}
+
+$("#tPlan").onclick=function(){state.tab="plan";state.form=null;render()};
+$("#tKids").onclick=function(){state.tab="kids";state.form=null;render()};
+$("#tRec").onclick=function(){state.tab="rec";state.form=null;render()};
+$("#tBud").onclick=function(){state.tab="budget";state.form=null;state.bedit=null;render()};
+$("#tShop").onclick=function(){state.tab="shop";state.form=null;render()};
+$("#add").onclick=function(){if(state.tab==="budget"){state.bedit=null;state.btype="dep";state.form="budget";render();window.scrollTo(0,0);return}state.form=state.tab==="plan"?"event":"kid";render();if(state.tab==="kids")window.scrollTo(0,0);else{var h=document.querySelector(".dayh");h&&h.scrollIntoView()}};
+$("#cloud").onclick=function(){state.panel=!state.panel;render()};
+render();start();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
